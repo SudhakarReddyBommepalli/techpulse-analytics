@@ -75,6 +75,6 @@ def clean_articles(df, ambiguous_numeric_dates="flag"):
     df=df.withColumn("_date",date_udf(F.col("published_date"))).withColumn("published_date",F.col("_date.published_date")).withColumn("date_parse_status",F.col("_date.date_status")).withColumn("date_reason",F.col("_date.date_reason")).drop("_date")
     df=df.withColumn("category_raw",F.col("category"))
     cat=F.lower(F.trim(F.col("category")))
-    df=df.withColumn("category",F.when(cat.rlike("ai|machine learning"),"AI_ML").when(cat.rlike("cloud"),"CLOUD_COMPUTING").when(cat.rlike("fintech|financial technology|finance"),"FINTECH").when(cat.rlike("cyber|infosec|security"),"CYBERSECURITY").when(cat.rlike("analytics|big data"),"DATA_ANALYTICS").when(cat.rlike("saas|software"),"SOFTWARE").otherwise(F.when(F.trim(F.col("category"))=="",None).otherwise(F.trim(F.col("category")))))
+    df=df.withColumn("category",F.when(cat.rlike(r"(^|[^a-z])ai([^a-z]|$)|artificial intelligence|machine learning"),"AI_ML").when(cat.rlike("cloud"),"CLOUD_COMPUTING").when(cat.rlike("fintech|financial technology|finance"),"FINTECH").when(cat.rlike("cyber|infosec|security"),"CYBERSECURITY").when(cat.rlike("analytics|big data"),"DATA_ANALYTICS").when(cat.rlike("saas|software"),"SOFTWARE").otherwise(F.when(F.trim(F.col("category"))=="",None).otherwise(F.trim(F.col("category")))))
     return df.withColumn("published_year",F.year("published_date")).withColumn("published_quarter",F.quarter("published_date")).withColumn("published_month",F.month("published_date"))
 

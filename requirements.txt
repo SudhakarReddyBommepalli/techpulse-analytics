@@ -1,5 +1,5 @@
-# Local development only. Databricks supplies its own compatible Spark runtime;
-# do not install this PySpark wheel on a Databricks cluster/serverless environment.
+# Local Python and Spark dependencies for running and testing the pipeline.
 pyspark>=4.0,<5.0
 pytest>=8,<9
 
+pytest-cov>=7,<8

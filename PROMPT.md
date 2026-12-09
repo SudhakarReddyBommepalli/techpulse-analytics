@@ -31,17 +31,16 @@ The project should demonstrate practical Data Engineering skills, including data
 The following are finalized engineering decisions for this portfolio implementation:
 
 - **Processing:** PySpark.
-- **Execution target:** Databricks Free Edition.
 - **Architecture:** Lightweight Bronze → Silver → Gold Medallion batch pipeline.
 - **Source files:** `tech_news.csv` and `company_metadata.json`.
 - **Version control:** GitHub.
 - **Repository:** `techpulse-analytics`.
 - **Primary coding agent:** Codex.
-- **Local testability:** Keep transformation logic testable outside Databricks wherever practical.
+- **Local testability:** Keep transformation logic testable in the local Python/Spark environment wherever practical.
 - **Output format:** CSV files for all mandatory Gold datasets.
 - **Database:** No mandatory database. DuckDB is optional.
 
-**Important distinction:** The original assignment permits local Python/Pandas or PySpark. Choosing PySpark, Databricks and Medallion architecture is our engineering approach for this portfolio project, not a claim that the original assignment mandates those technologies.
+**Important distinction:** The original assignment permits local Python/Pandas or PySpark. Choosing PySpark and Medallion architecture is our engineering approach for this local portfolio project, not a claim that the original assignment mandates those technologies.
 
 ### 1.3 Required output and modeled-table add-ons
 
@@ -73,7 +72,6 @@ These reports are optional, must not be placed in `data/output/`, and remain sep
 - The normalized measure is `arr_usd`.
 - Retain raw values and source lineage. Never represent article-reported ARR as verified company master data.
 - Make input, final-output, optional quality-report and log paths configurable.
-- Do not hardcode personal workspace paths or assume a local repository path is directly available to Databricks serverless compute.
 - Do not assume the repository already contains any project files.
 
 ---
@@ -96,8 +94,6 @@ techpulse-analytics/
 │   │   ├── logs/                 # Pipeline and validation logs
 │   │   └── reports/              # Optional quality reports
 │   └── output/                   # ai_articles_enriched.csv only
-├── notebooks/
-│   └── techpulse_pipeline.py     # Databricks-compatible execution entry point
 ├── src/
 │   └── techpulse/
 │       ├── __init__.py
@@ -150,7 +146,7 @@ Create all mandatory files as complete deliverables, not stubs.
 
 2. **`src/techpulse/config.py`**
    - Centralize configurable input, Bronze, Silver, model-add-on, final-output, quality-report and log paths, source filenames, CSV options, date convention and other small pipeline settings.
-   - Support local execution and Databricks paths without embedding personal workspace paths.
+   - Support local execution with configurable paths.
    - Prefer simple dataclasses or a similarly lightweight configuration approach.
    - Avoid a complex configuration framework.
 
@@ -187,59 +183,54 @@ Create all mandatory files as complete deliverables, not stubs.
    - Provide one documented pipeline entry point that runs Bronze, Silver, Gold, validations, logging/counts and all mandatory exports in order.
    - Accept configuration/paths and make reruns deterministic.
 
-10. **`notebooks/techpulse_pipeline.py`**
-    - Provide a Databricks Free Edition-friendly way to invoke the same pipeline code.
-    - Clearly identify whether this file is a Databricks source notebook using supported notebook cell markers or a normal Python launcher invoked from a Databricks notebook.
-    - Do not assume that a normal `.py` file automatically behaves as an executable Databricks notebook.
     - Explain how to upload/access source files through a supported location, preferably a Unity Catalog Volume if available.
     - Do not assume local repository paths are mounted or accessible to serverless compute.
-    - Use the Spark runtime provided by Databricks. Do not install a conflicting standalone PySpark distribution in the workspace.
     - Mention likely Free Edition serverless package/network restrictions and avoid paid features.
 
-11. **`tests/conftest.py` and all test modules**
+10. **`tests/conftest.py` and all test modules**
     - Supply small deterministic fixtures and focused tests for every required case in Appendix A.
-    - Keep tests independent of external network access, model downloads and Databricks notebooks.
+    - Keep tests independent of external network access and model downloads.
     - Use `pytest`.
     - Test transformations and modelling logic independently wherever practical.
 
-12. **`requirements.txt`**
+11. **`requirements.txt`**
     - List only direct dependencies actually needed for the mandatory local development/test workflow, with compatible versions or sensible bounds.
     - Do not add optional semantic-search, embedding or DuckDB dependencies unless that bonus is implemented.
-    - Do not pin a standalone PySpark version for execution inside Databricks.
-    - Document the distinction between the local development/test environment and the Spark runtime supplied by Databricks.
-    - Where local Spark integration tests are supported, document their Java/Spark prerequisites separately. Do not make Databricks execution dependent on a conflicting local Spark installation.
+    - Pin compatible direct dependencies for the supported local PySpark workflow.
+    - Document the local Python, Java and PySpark prerequisites.
+    - Document Java prerequisites for local Spark integration tests.
 
-13. **`README.md`**
+12. **`README.md`**
     - Write for a reviewer who has cloned the repository and needs to run and assess it.
-    - Include project objective, architecture summary, prerequisites, installation, input placement, configuration, local run command, Databricks Free Edition run instructions, regeneration of every required CSV, test command, output descriptions, table grains/relationships, sample usage/queries, assumptions, limitations and optional bonus instructions only if implemented.
+    - Include project objective, architecture summary, prerequisites, installation, input placement, configuration, local run instructions, regeneration of every required CSV, test command, output descriptions, table grains/relationships, sample usage/queries, assumptions, limitations and optional bonus instructions only if implemented.
     - Clearly state that source datasets may be omitted from public GitHub if sharing terms do not permit publication, and explain how to supply them locally.
 
-14. **`ARCHITECTURE.md`**
+13. **`ARCHITECTURE.md`**
     - Document source-to-target flow and each Medallion layer.
     - Include table grains, keys, relationships, ARR observation semantics, source lineage, invalid-record handling, quality/audit strategy, rerun/idempotency, backfills, schema-change behavior, deriving latest/quarterly ARR and a pragmatic path to scheduled production processing without implementing extra infrastructure now.
 
-15. **`PROMPT.md`**
+14. **`PROMPT.md`**
     - This complete specification and coding-agent brief.
     - Preserve Appendix A in full.
     - Do not create competing or contradictory project specifications.
 
-16. **`AGENTS.md`**
+15. **`AGENTS.md`**
     - Give future coding agents concise repository-specific rules:
       - Read `PROMPT.md` first.
       - Preserve requirements and schemas.
       - Inspect before editing.
       - Make focused changes.
       - Run relevant tests.
-      - Never claim unexecuted tests or Databricks runs.
+      - Never claim unexecuted tests or pipeline runs.
       - Keep dependencies/infrastructure minimal.
       - Protect source data/secrets.
       - Update documentation when behavior/schema changes.
 
-17. **`.gitignore`**
-    - Ignore virtual environments, Python caches, pytest caches, notebook checkpoints, local secrets/configuration, generated `data/output/` files, optional `data/processing/` intermediates, generated `data/quality/logs/` and `data/quality/reports/` contents, temporary Spark output and local databases if any.
+16. **`.gitignore`**
+    - Ignore virtual environments, Python caches, pytest caches, local secrets/configuration, generated `data/output/` files, optional `data/processing/` intermediates, generated `data/quality/logs/` and `data/quality/reports/` contents, temporary Spark output and local databases if any.
     - Do not ignore source code, tests, README, architecture documentation, PROMPT.md, AGENTS.md, requirements.txt or a deliberately documented safe sample-output directory.
 
-18. **Data folders**
+17. **Data folders**
     - Create the complete `data/input/`, `data/processing/bronze/`, `data/processing/silver/`, `data/processing/gold/`, `data/quality/logs/`, `data/quality/reports/` and `data/output/` folder structure.
     - Put supplied original data in the local input folder only when available and permitted.
     - Never modify original source values.
@@ -309,7 +300,7 @@ Before implementation, report proposed decisions for:
 - Company aliases and whether fuzzy matching is actually necessary.
 - Null and missing metadata handling.
 - Embedding fallback.
-- Input/output storage paths for local execution and Databricks.
+- Input/output storage paths for local execution.
 
 Clearly classify each decision as:
 
@@ -353,7 +344,6 @@ Complete tests, README, ARCHITECTURE, AGENTS, requirements and this prompt.
 
 Run all locally feasible tests and the complete pipeline if input files and runtime are available.
 
-Execute in Databricks Free Edition when access is available.
 
 Only after all mandatory requirements and tests pass, consider semantic search or DuckDB.
 
@@ -362,12 +352,11 @@ Before declaring completion, provide a checklist mapping every requirement and e
 Report:
 
 - Test commands and actual results.
-- Databricks execution status.
 - Row counts, if actually measured.
 - Assumptions and decisions.
 - Limitations and outstanding work.
 
-Never claim a test, pipeline run or Databricks validation passed unless it was actually executed.
+Never claim a test or pipeline run passed unless it was actually executed.
 
 ---
 
@@ -398,7 +387,7 @@ The project should be ready for a technical review in which its architecture, as
 **Repository:** `techpulse-analytics`  
 **Architecture:** Lightweight Medallion (Bronze → Silver → Gold)  
 **Processing:** PySpark  
-**Execution:** Databricks Free Edition  
+**Execution:** Local PySpark  
 **Sources:** CSV + JSON  
 **Required outputs:** One final `ai_articles_enriched.csv` in `data/output/`; modeled warehouse table CSV add-ons in `data/processing/gold/`  
 **Database:** Optional DuckDB only; not required for the core pipeline
@@ -418,7 +407,6 @@ For this exercise, every valid source `revenue` value is interpreted as ARR repo
 The following are the finalized implementation choices for this portfolio project. They should not be misrepresented as mandatory technologies from the original assignment.
 
 - Use PySpark for ingestion, transformations, joins, modelling and CSV generation.
-- Run the pipeline in Databricks Free Edition.
 - Use a lightweight Bronze → Silver → Gold design.
 - Use the supplied `tech_news.csv` and `company_metadata.json`.
 - Export each modeled Gold table as its own CSV.
@@ -429,7 +417,7 @@ The following are the finalized implementation choices for this portfolio projec
 - Keep the implementation small and cohesive. Do not create one Python module per individual transformation unless code size or cohesion later justifies it.
 - The supplied metadata is the assignment's source of truth; do not silently replace it with real-world company facts.
 
-The original assignment permits local Python/Pandas or PySpark. PySpark and Databricks are the selected engineering approach for this implementation.
+The original assignment permits local Python/Pandas or PySpark. PySpark and Medallion architecture are the selected engineering approach for this local implementation.
 
 ## 3. Repository setup and data-folder conventions
 
@@ -449,8 +437,6 @@ techpulse-analytics/
 │   │   ├── logs/               # Pipeline and validation logs
 │   │   └── reports/            # Optional quality/unmatched CSV reports
 │   └── output/                 # ai_articles_enriched.csv only
-├── notebooks/
-│   └── techpulse_pipeline.py   # Databricks notebook or runnable entry point, as appropriate
 ├── src/
 │   └── techpulse/
 │       ├── __init__.py
@@ -497,7 +483,7 @@ Keep the data directories above in the repository. The default local pipeline pe
 - `tech_news.csv`
 - `company_metadata.json`
 
-These are inputs, not generated files. Keep the original source values unchanged. If the assignment data cannot be published, do not commit it to the public GitHub repository. The local/Databricks working copy can still use it. If public examples are useful, create small synthetic samples and clearly label them as synthetic.
+These are inputs, not generated files. Keep the original source values unchanged. If the assignment data cannot be published, do not commit it to the public GitHub repository. The local working copy can still use it. If public examples are useful, create small synthetic samples and clearly label them as synthetic.
 
 **`data/processing/bronze/`** contains `tech_news_bronze.csv` and `company_metadata_bronze.csv`. Preserve the raw article fields, source metadata and lineage; flatten company JSON to one row per company. Do not filter invalid records in Bronze.
 
@@ -515,7 +501,7 @@ These are inputs, not generated files. Keep the original source values unchanged
 
 These are outputs, not source inputs. Keep generated outputs out of Git by default unless there is a deliberate reason to publish small, safe sample outputs. `.gitignore` must ignore generated output files while allowing a documented sample-output folder or sample files if needed.
 
-The pipeline must accept configurable input, model-add-on, final-output, quality-report and log paths so the same code can run locally or in Databricks. Databricks may use a Unity Catalog Volume or another supported file location; do not assume a local repository path is directly available to serverless compute.
+The pipeline must accept configurable input, model-add-on, final-output, quality-report and log paths for local execution.
 
 ## 4. Inputs and source preservation
 
@@ -847,7 +833,6 @@ Only begin after core outputs and tests pass.
 - Prefer `sentence-transformers` `all-MiniLM-L6-v2` or a reasonable equivalent.
 - Persist embeddings in a reusable serialized format; avoid recomputing on every search.
 - Document model name, dimensions and serialization format.
-- Account for Databricks Free Edition package/network restrictions.
 - Do not make the mandatory pipeline dependent on model downloads or external embedding services.
 
 ### 9.2 Similarity search
@@ -939,7 +924,7 @@ Keep output schemas stable and document intentional schema changes.
 
 ## 12. Testing requirements
 
-Use `pytest`. Test transformation logic independently from Databricks notebooks where practical.
+Use `pytest`. Test transformation logic independently from Spark integration where practical.
 
 At minimum cover:
 
@@ -963,20 +948,7 @@ Use small deterministic fixtures. Tests must not require external network access
 
 If semantic search is implemented, test vector similarity with local sample vectors separately from embedding-model integration.
 
-## 13. Databricks execution
-
-- Explain how to upload/access the source files in Databricks, preferably through a Unity Catalog Volume if available.
-- Keep input, output, quality-report and log paths configurable.
-- Use the Spark runtime supplied by Databricks; do not install a conflicting standalone PySpark version in the workspace.
-- Provide a notebook or Python entry point to run the complete pipeline.
-- Reuse shared transformation code from `src/`; do not duplicate pipeline transformations inside the notebook.
-- Explain any dependency installation needed.
-- Account for Free Edition serverless restrictions and possible package/network limitations.
-- Do not depend on paid Databricks features.
-- Document how code changes made in Databricks are committed and pushed back to GitHub.
-- Avoid simultaneous uncoordinated edits to the same file in Databricks and the local coding agent.
-
-## 14. Expected deliverables and documentation
+## 13. Expected deliverables and documentation
 
 The submission must include:
 
@@ -1000,8 +972,6 @@ The submission must include:
 - Output descriptions, table grains and example queries/usage.
 - Important assumptions and limitations.
 - Optional semantic-search setup and usage, if implemented.
-- Difference between local testing and Databricks execution.
-- How to access input files and export outputs in Databricks.
 
 ### ARCHITECTURE.md must explain
 
@@ -1014,18 +984,18 @@ The submission must include:
 - How latest ARR and quarterly ARR views should be derived.
 - How this local batch design could evolve into reliable scheduled production processing, without implementing unnecessary infrastructure now.
 
-## 15. GitHub hygiene
+## 14. GitHub hygiene
 
 - Repository name: `techpulse-analytics`.
 - Use meaningful commits and review diffs.
 - Do not commit credentials, tokens, personal workspace configuration or secrets.
 - Do not publish the original assignment document or supplied datasets unless sharing terms explicitly allow it.
 - Do not commit generated outputs by default; include only safe, small sample outputs when useful.
-- `.gitignore` should cover virtual environments, caches, notebook checkpoints, local secrets/configuration and generated outputs while allowing required documentation and source code.
+- `.gitignore` should cover virtual environments, caches, local secrets/configuration and generated outputs while allowing required documentation and source code.
 - Keep GitHub as the central version-control source.
 - Preserve a clean commit history and avoid committing unrelated generated files.
 
-## 16. Non-functional requirements and exclusions
+## 15. Non-functional requirements and exclusions
 
 The implementation must be correct, auditable, reproducible, maintainable, testable, efficient for the supplied dataset and explainable.
 
@@ -1044,7 +1014,7 @@ Do not add unless justified by a specific requirement:
 
 Keep the implementation proportionate to the assignment and portfolio objective.
 
-## 17. Definition of done
+## 16. Definition of done
 
 1. Both source files are read successfully using PySpark.
 2. Bronze, Silver and Gold responsibilities are clear.
@@ -1063,12 +1033,12 @@ Keep the implementation proportionate to the assignment and portfolio objective.
 15. Quality checks, logging and rerun-safe behavior are implemented.
 16. Tests cover required transformations, boundaries and modelling cases.
 17. README and architecture documentation are complete.
-18. The complete pipeline is executed and validated in Databricks Free Edition.
+18. The complete pipeline is executed and validated locally.
 19. Semantic search is attempted only after all mandatory requirements are satisfied.
 
 ---
 
-## 18. Coding-agent rules
+## 17. Coding-agent rules
 
 - Treat this document and the original assignment as the source of truth.
 - Do not invent business requirements or source-data facts.
@@ -1079,7 +1049,7 @@ Keep the implementation proportionate to the assignment and portfolio objective.
 - Do not add dependencies or infrastructure without a clear need.
 - Before changing working code, explain the defect or requirement motivating the change.
 - Make focused changes and review diffs; do not rewrite the repository during revisions.
-- Never claim a test or Databricks run passed unless it was actually executed.
+- Never claim a test or pipeline run passed unless it was actually executed.
 - Report completed requirements, incomplete requirements, assumptions, test results and known issues honestly.
 - Preserve working behavior during revisions.
 - For ambiguity, document an explicit, defensible assumption and choose the simplest implementation. If the ambiguity affects business correctness, report it before proceeding.

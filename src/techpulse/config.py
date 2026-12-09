@@ -1,4 +1,4 @@
-"""Small, explicit pipeline configuration shared by local and Databricks runs."""
+"""Small, explicit configuration for local pipeline runs."""
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Union
